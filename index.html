@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Timetable Tracker</title>
+
+  <style>
+    /* ---------- BASIC PAGE DESIGN ---------- */
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #f4f6f8;
+      color: #222;
+    }
+
+    /* ---------- HEADER ---------- */
+    header {
+      background: #315efb;
+      color: white;
+      padding: 25px;
+      text-align: center;
+    }
+
+    header h1 {
+      margin: 0 0 8px;
+      font-size: 28px;
+    }
+
+    header p {
+      margin: 0;
+    }
+
+    /* ---------- MAIN CONTENT ---------- */
+    .container {
+      width: 90%;
+      max-width: 1000px;
+      margin: 25px auto;
+    }
+
+    .welcome {
+      background: white;
+      padding: 20px;
+      border-radius: 12px;
+      margin-bottom: 20px;
+    }
+
+    .welcome input {
+      padding: 10px;
+      width: 220px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+    }
+
+    button {
+      border: none;
+      border-radius: 6px;
+      padding: 10px 16px;
+      cursor: pointer;
+      background: #315efb;
+      color: white;
+      margin-left: 5px;
+    }
+
+    button:hover {
+      background: #2449c9;
+    }
+
+    /* ---------- DAY BUTTONS ---------- */
+    .days {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+
+    .day-button {
+      background: white;
+      color: #315efb;
+      border: 1px solid #315efb;
+    }
+
+    .day-button.active {
+      background: #315efb;
+      color: white;
+    }
+
+    /* ---------- CURRENT CLASS ---------- */
+    .current-class {
+      background: #eaf0ff;
+      border-left: 5px solid #315efb;
+      padding: 18px;
+      border-radius: 8px;
+      margin-bottom: 20px;
+    }
+
+    .current-class h2 {
+      margin-top: 0;
+    }
+
+    /* ---------- TIMETABLE ---------- */
+    .timetable {
+      background: white;
+      border-radius: 12px;
+      overflow: hidden;
+      margin-bottom: 20px;
+    }
+
+    .timetable h2 {
+      padding: 20px;
+      margin: 0;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    th, td {
+      padding: 14px;
+      text-align: left;
+      border-top: 1px solid #ddd;
+    }
+
+    th {
+      background: #f0f3f7;
+    }
+
+    /* ---------- ATTENDANCE ---------- */
+    .attendance {
+      background: white;
+      padding: 20px;
+      border-radius: 12px;
+      margin-bottom: 20px;
+    }
+
+    .progress {
+      width: 100%;
+      height: 20px;
+      background: #ddd;
+      border-radius: 10px;
+      overflow: hidden;
+      margin: 10px 0;
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 85%;
+      background: #315efb;
+    }
+
+    /* ---------- TASKS ---------- */
+    .tasks {
+      background: white;
+      padding: 20px;
+      border-radius: 12px;
+    }
+
+    .tasks li {
+      margin: 10px 0;
+    }
+
+    .done {
+      text-decoration: line-through;
+      color: #777;
+    }
+
+    /* ---------- MOBILE FRIENDLY ---------- */
+    @media (max-width: 600px) {
+      .container {
+        width: 94%;
+      }
+
+      table {
+        font-size: 13px;
+      }
+
+      th, td {
+        padding: 9px;
+      }
+
+      .welcome input {
+        width: 100%;
+        margin-bottom: 8px;
+      }
+
+      button {
+        margin-left: 0;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- ---------- HEADER ---------- -->
+  <header>
+    <h1>Student Timetable Tracker</h1>
+    <p>Organize your classes, attendance and tasks in one place.</p>
+  </header>
+
+  <main class="container">
+
+    <!-- ---------- STUDENT NAME ---------- -->
+    <section class="welcome">
+      <h2>Welcome!</h2>
+      <input type="text" id="studentName" placeholder="Enter your name">
+      <button onclick="saveName()">Save Name</button>
+      <p id="welcomeMessage"></p>
+    </section>
+
+    <!-- ---------- DAY SELECTION ---------- -->
+    <section>
+      <h2>Select a Day</h2>
+
+      <div class="days">
+        <button class="day-button active" onclick="showDay('Monday', this)">Monday</button>
+        <button class="day-button" onclick="showDay('Tuesday', this)">Tuesday</button>
+        <button class="day-button" onclick="showDay('Wednesday', this)">Wednesday</button>
+        <button class="day-button" onclick="showDay('Thursday', this)">Thursday</button>
+        <button class="day-button" onclick="showDay('Friday', this)">Friday</button>
+      </div>
+    </section>
+
+    <!-- ---------- CURRENT / NEXT CLASS ---------- -->
+    <section class="current-class">
+      <h2>Today's Schedule</h2>
+      <p id="dayHeading">Monday</p>
+      <h3 id="nextClass">Next class: Mathematics</h3>
+      <p id="nextTime">9:00 AM - 10:00 AM | Room 201</p>
+    </section>
+
+    <!-- ---------- TIMETABLE ---------- -->
+    <section class="timetable">
+      <h2 id="tableTitle">Monday Timetable</h2>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Time</th>
+            <th>Subject</th>
+            <th>Room</th>
+          </tr>
+        </thead>
+
+        <tbody id="timetableBody">
+          <!-- JavaScript puts timetable rows here -->
+        </tbody>
+      </table>
+    </section>
+
+    <!-- ---------- ATTENDANCE ---------- -->
+    <section class="attendance">
+      <h2>Attendance</h2>
+
+      <p>Overall attendance: <strong id="attendanceText">85%</strong></p>
+
+      <div class="progress">
+        <div class="progress-bar" id="progressBar"></div>
+      </div>
+
+      <button onclick="markPresent()">Mark Today's Class Present</button>
+      <button onclick="markAbsent()">Mark Today's Class Absent</button>
+
+      <p id="attendanceMessage"></p>
+    </section>
+
+    <!-- ---------- TASKS ---------- -->
+    <section class="tasks">
+      <h2>My Tasks</h2>
+
+      <input type="text" id="taskInput" placeholder="Enter an assignment">
+      <button onclick="addTask()">Add Task</button>
+
+      <ul id="taskList">
+        <li onclick="completeTask(this)">Complete Physics assignment</li>
+        <li onclick="completeTask(this)">Practice C programming</li>
+      </ul>
+
+      <p><small>Tip: Click a task to mark it completed.</small></p>
+    </section>
+
+  </main>
+
+  <script>
+    /* =========================================================
+       JAVASCRIPT
+       JavaScript makes the webpage interactive.
+       ========================================================= */
+
+    /* ---------- SAMPLE TIMETABLE DATA ---------- */
+
+    const timetable = {
+      Monday: [
+        ["9:00 AM - 10:00 AM", "Mathematics", "Room 201"],
+        ["10:00 AM - 11:00 AM", "Physics", "Room 105"],
+        ["11:15 AM - 12:15 PM", "Programming in C", "Lab 2"],
+        ["12:15 PM - 1:15 PM", "Break", "-"],
+        ["1:15 PM - 2:15 PM", "Engineering Graphics", "Room 301"]
+      ],
+
+      Tuesday: [
+        ["9:00 AM - 10:00 AM", "Physics", "Room 105"],
+        ["10:00 AM - 11:00 AM", "Mathematics", "Room 201"],
+        ["11:15 AM - 12:15 PM", "English", "Room 102"],
+        ["12:15 PM - 1:15 PM", "Break", "-"],
+        ["1:15 PM - 2:15 PM", "Programming in C", "Lab 2"]
+      ],
+
+      Wednesday: [
+        ["9:00 AM - 10:00 AM", "Programming in C", "Lab 2"],
+        ["10:00 AM - 11:00 AM", "Mathematics", "Room 201"],
+        ["11:15 AM - 12:15 PM", "Physics", "Room 105"],
+        ["12:15 PM - 1:15 PM", "Break", "-"],
+        ["1:15 PM - 2:15 PM", "English", "Room 102"]
+      ],
+
+      Thursday: [
+        ["9:00 AM - 10:00 AM", "Mathematics", "Room 201"],
+        ["10:00 AM - 11:00 AM", "English", "Room 102"],
+        ["11:15 AM - 12:15 PM", "Physics", "Room 105"],
+        ["12:15 PM - 1:15 PM", "Break", "-"],
+        ["1:15 PM - 2:15 PM", "Programming in C", "Lab 2"]
+      ],
+
+      Friday: [
+        ["9:00 AM - 10:00 AM", "Physics", "Room 105"],
+        ["10:00 AM - 11:00 AM", "Programming in C", "Lab 2"],
+        ["11:15 AM - 12:15 PM", "Mathematics", "Room 201"],
+        ["12:15 PM - 1:15 PM", "Break", "-"],
+        ["1:15 PM - 2:15 PM", "Engineering Graphics", "Room 301"]
+      ]
+    };
+
+    /* ---------- DISPLAY TIMETABLE ---------- */
+
+    function showDay(day, button) {
+
+      // Change heading
+      document.getElementById("dayHeading").innerText = day;
+      document.getElementById("tableTitle").innerText = day + " Timetable";
+
+      // Change the active button
+      const buttons = document.querySelectorAll(".day-button");
+
+      buttons.forEach(function(btn) {
+        btn.classList.remove("active");
+      });
+
+      button.classList.add("active");
+
+      // Find the table body
+      const tableBody = document.getElementById("timetableBody");
+
+      // Clear old rows
+      tableBody.innerHTML = "";
+
+      // Get classes for selected day
+      const classes = timetable[day];
+
+      // Create a row for every class
+      classes.forEach(function(item) {
+
+        const row = document.createElement("tr");
+
+        row.innerHTML =
+          "<td>" + item[0] + "</td>" +
+          "<td>" + item[1] + "</td>" +
+          "<td>" + item[2] + "</td>";
+
+        tableBody.appendChild(row);
+      });
+
+      // Update next class
+      document.getElementById("nextClass").innerText =
+        "Next class: " + classes[0][1];
+
+      document.getElementById("nextTime").innerText =
+        classes[0][0] + " | " + classes[0][2];
+    }
+
+    /* ---------- SAVE STUDENT NAME ---------- */
+
+    function saveName() {
+
+      const name = document.getElementById("studentName").value;
+
+      if (name.trim() === "") {
+        document.getElementById("welcomeMessage").innerText =
+          "Please enter your name.";
+        return;
+      }
+
+      document.getElementById("welcomeMessage").innerText =
+        "Hello, " + name + "! Here is your timetable.";
+    }
+
+    /* ---------- ATTENDANCE ---------- */
+
+    let attendance = 85;
+
+    function markPresent() {
+
+      if (attendance < 100) {
+        attendance++;
+      }
+
+      updateAttendance("Class marked present!");
+    }
+
+    function markAbsent() {
+
+      if (attendance > 0) {
+        attendance--;
+      }
+
+      updateAttendance("Class marked absent.");
+    }
+
+    function updateAttendance(message) {
+
+      document.getElementById("attendanceText").innerText =
+        attendance + "%";
+
+      document.getElementById("progressBar").style.width =
+        attendance + "%";
+
+      document.getElementById("attendanceMessage").innerText =
+        message;
+    }
+
+    /* ---------- TASKS ---------- */
+
+    function addTask() {
+
+      const input = document.getElementById("taskInput");
+      const taskText = input.value.trim();
+
+      if (taskText === "") {
+        return;
+      }
+
+      const list = document.getElementById("taskList");
+
+      const newTask = document.createElement("li");
+
+      newTask.innerText = taskText;
+
+      newTask.onclick = function() {
+        completeTask(newTask);
+      };
+
+      list.appendChild(newTask);
+
+      input.value = "";
+    }
+
+    function completeTask(task) {
+      task.classList.toggle("done");
+    }
+
+    /* ---------- LOAD MONDAY BY DEFAULT ---------- */
+
+    showDay(
+      "Monday",
+      document.querySelector(".day-button.active")
+    );
+  </script>
+
+</body>
+</html>
